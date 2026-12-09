@@ -1,9 +1,12 @@
 import type { Register } from 'claude-code'
 
 // altshot for Claude Code (optional). The altshot watcher works on its own; this mod only hands its shots to the
-// Claude Code session you last typed in:
-//   - every prompt you type marks this session as the target (writes <state>/last.json = { session, at }); prompts
-//     a plugin submits never do
+// Claude Code session you are looking at, or last typed in, whichever is newer:
+//   - in the desktop app, while this session's window is drawn and the app has the focus, it says so every second
+//     (writes <state>/view.json = { session, at }), through an empty Client above your prompt that runs only while
+//     the window is drawn
+//   - every prompt you type marks this session too (writes <state>/last.json = { session, at }); prompts a plugin
+//     submits never do
 //   - a shot offered to this session (<state>/pending/<session>.json) goes into your prompt box as a draft, never
 //     sent, with the watcher's note of what it blacked out ("2 secrets hidden under black boxes"), never what
 //
@@ -30,6 +33,23 @@ export const register: Register = on => {
         // no prompt box to fill (e.g. a non-interactive session): leave it; the shot is saved on disk anyway
       }
     })
+    return next(e)
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.surface !== 'desktop') return next(e)
+    const { Client } = $.ui.resolve(e)
+    return <Client key="altshot-view" module="./viewing.ts" width={0} height={0} />
+  })
+
+  on('ui.message', async ($, e, next) => {
+    if (e.element !== 'altshot-view') return next(e)
+    const d = e.data as { focused?: boolean } | null
+    if (d && d.focused === true) {
+      const session = await $.session.id()
+      await $.fs.write(`${ALTSHOT_STATE}\\view.json`, JSON.stringify({ session, at: await $.clock.now() }))
+        .catch(() => undefined)
+    }
     return next(e)
   })
 

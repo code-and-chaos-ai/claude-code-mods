@@ -6,7 +6,7 @@ a single hooks module you can read in a few minutes.
 | Mod | What it does | Where it works |
 |---|---|---|
 | [`night-sky`](plugins/night-sky) | A moving night sky behind the desktop app: the Milky Way breathing, glowing stars, Orion, four shooting stars, dark hills. Frosted glass panels; your messages in frosted rose on the right, Claude's in frosted night blue. | Desktop app (Code tab) |
-| [`altshot`](plugins/altshot) | Hands each [altshot](https://github.com/code-and-chaos-ai/altshot) screenshot (Left Alt + Right Alt, secrets blacked out first) to the session you last typed in, as a draft. Needs the altshot watcher running. | Windows |
+| [`altshot`](plugins/altshot) | Hands each [altshot](https://github.com/code-and-chaos-ai/altshot) screenshot (Left Alt + Right Alt, secrets blacked out first) to the session you are looking at, or last typed in, as a draft. Needs the altshot watcher running. | Windows |
 
 ## Install
 
@@ -48,8 +48,9 @@ marketplace** with `code-and-chaos-ai/claude-code-mods`, then **Add plugin**.
 
 The Claude Code half of [altshot](https://github.com/code-and-chaos-ai/altshot). Install and run the watcher from that
 repository first, then set `ALTSHOT_STATE` at the top of `plugins/altshot/hooks/register.tsx` to your altshot `state`
-folder. Each message you type marks your session as the last one; a shot then lands in that session's prompt box as a
-draft, with a note of how many secrets were blacked out (never what they were). Nothing is sent until you send it.
+folder. In the desktop app, the session you are looking at gets the shot; otherwise the one you last typed in
+(whichever is newer). It lands in that session's prompt box as a draft, with a note of how many secrets were blacked
+out (never what they were). Nothing is sent until you send it.
 
 ## License
 

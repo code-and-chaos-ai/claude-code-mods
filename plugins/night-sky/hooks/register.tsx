@@ -256,16 +256,18 @@ export const register: Register = on => {
     return <Svg source={SCENE} alt="A night sky turning slowly: the Milky Way, glowing stars, Orion, shooting stars, dark hills" isInteractive />
   })
 
-  on('ui.render', { component: 'UserMessage' }, ($, e, next) => {
+  on('ui.render', { component: 'UserMessage' }, async ($, e, next) => {
     // your own words only: not a background task's notice, not another agent's or session's message
     if (e.surface !== 'desktop' || e.props.task !== undefined || e.props.from !== undefined) return next(e)
-    const { Box, Text } = $.ui.resolve(e)
+    const { Box } = $.ui.resolve(e)
+    // the app's own row goes inside the bubble whole, so the buttons under the message (copy, edit, rewind) stay
+    const row = await next(e)
     return (
       <Box flexDirection="row" width="100%">
         {/* the spacer keeps at least a fifth free on the left; the bubble is as wide as your words, up to the rest */}
         <Box flexGrow={1} minWidth="20%" />
         <Box flexShrink={1} backgroundColor={YOUR_BUBBLE} borderStyle="round" borderColor="#d77fb1" paddingX={1}>
-          <Text>{e.props.text}</Text>
+          {row}
         </Box>
       </Box>
     )
